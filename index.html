@@ -945,8 +945,7 @@
  
 </div>
  
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js">  loadTutorListings();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script type="module">
   // Login/sign-up gate (front-end prototype only; no real authentication server).
@@ -1150,7 +1149,11 @@
         const v={id:String(item.id),title:String(item.title),topic:String(item.topic||'Maths'),teacher:String(item.teacher||'Civio Tutor'),emoji:String(item.emoji||'📚'),theme:String(item.theme||'math'),duration:String(item.duration||'8:00'),views:'New',age:'New lesson',rating:Number(item.rating||0),reviews:Number(item.reviews||0),keywords:Array.isArray(item.keywords)?item.keywords:[],lesson:String(item.lesson||'Contact the tutor for details.'),points:Array.isArray(item.points)?item.points:[],example:String(item.example||''),thumbnail:String(item.thumbnail||'')};
         tutorVideos.push(v);known.add(v.id);
       }
-      if(activeCategory==='tutor')renderTutorHome();
+      for(const item of items){
+        const topic=String(item.topic||'Maths');
+        if(!tutorTopics.some(t=>t[0]===topic.toLowerCase()))tutorTopics.push([topic.toLowerCase(),topic]);
+      }
+      if(activeCategory==='tutor'){renderTutorTopics();renderTutorHome();}
     }catch(e){console.warn('Tutor listings:',e.message);}
   }
   let tutorTopic='for-you';
@@ -1589,6 +1592,7 @@
     });
   });
   document.querySelector('.avatar-btn').addEventListener('click',()=>{if(!civioUser){authGate.style.display='flex';authGate.classList.remove('hidden');return;}showModal('Your Civio account',`<p>${esc(civioUser.email)}</p><button class="modal-action" id="civioSignout">Sign out</button>`);document.getElementById('civioSignout').onclick=async()=>{await civioDb.auth.signOut();backdrop.classList.remove('show');authGate.style.display='flex';authGate.classList.remove('hidden');};});
+  loadTutorListings();
   setTimeout(openCraftFromHash,0);
 </script>
 </body>
