@@ -945,7 +945,8 @@
  
 </div>
  
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js">  loadTutorListings();
+</script>
 <script src="config.js"></script>
 <script type="module">
   // Login/sign-up gate (front-end prototype only; no real authentication server).
@@ -1136,6 +1137,22 @@
     {id:'dance-1',title:'Dance Basics: Your First 4 Steps',topic:'Dance',teacher:'Maya Verma',emoji:'💃',theme:'exam',duration:'7:55',views:'91K',age:'2 days ago',rating:4.9,reviews:98,keywords:['dance','basic steps','basics','steps','beginner'],lesson:'Learn a simple four-count sequence. Keep your knees relaxed and move with the beat instead of rushing the steps.',points:['Count 1: step right.','Count 2: bring left foot in.','Count 3: step left.','Count 4: bring right foot in.'],example:'Repeat 1-2-3-4 slowly, then add a gentle arm swing once your feet feel comfortable.'},
     {id:'dance-2',title:'Basic Dance Rhythm & Body Movement',topic:'Dance',teacher:'Maya Verma',emoji:'🎵',theme:'exam',duration:'9:16',views:'76K',age:'1 week ago',rating:4.9,reviews:98,keywords:['dance','basic steps','rhythm','body movement','beginner'],lesson:'Rhythm means matching movement to a repeating beat. Begin by shifting your body weight from one foot to the other.',points:['Listen for the strongest beat.','Shift right-left-right-left.','Keep shoulders relaxed.'],example:'Clap four steady beats first, then repeat the same count with side steps.'}
   ];
+  // Additional tutor lessons are loaded from a simple editable JSON file.
+  async function loadTutorListings(){
+    try {
+      const response=await fetch('tutor_listings.json?rev='+Date.now(),{cache:'no-store'});
+      if(!response.ok)throw new Error('Tutor catalogue unavailable');
+      const items=await response.json();
+      if(!Array.isArray(items))throw new Error('Tutor catalogue must be an array');
+      const known=new Set(tutorVideos.map(x=>x.id));
+      for(const item of items){
+        if(!item.id||!item.title||known.has(item.id))continue;
+        const v={id:String(item.id),title:String(item.title),topic:String(item.topic||'Maths'),teacher:String(item.teacher||'Civio Tutor'),emoji:String(item.emoji||'📚'),theme:String(item.theme||'math'),duration:String(item.duration||'8:00'),views:'New',age:'New lesson',rating:Number(item.rating||0),reviews:Number(item.reviews||0),keywords:Array.isArray(item.keywords)?item.keywords:[],lesson:String(item.lesson||'Contact the tutor for details.'),points:Array.isArray(item.points)?item.points:[],example:String(item.example||''),thumbnail:String(item.thumbnail||'')};
+        tutorVideos.push(v);known.add(v.id);
+      }
+      if(activeCategory==='tutor')renderTutorHome();
+    }catch(e){console.warn('Tutor listings:',e.message);}
+  }
   let tutorTopic='for-you';
   let activeTutorVideo=null;
   const tutorTopics=[['for-you','For You'],['maths','Maths'],['physics','Physics'],['english','English'],['language','Language'],['dance','Dance']];
@@ -1147,7 +1164,7 @@
   };
 
   function videoCard(v,label=''){
-    return `<article class="tutor-card tutor-video-card" data-video-id="${v.id}"><div class="tutor-video-thumb ${v.theme}">${label?`<span class="tutor-rank">${label}</span>`:''}<span>${v.emoji}</span><span class="video-play">▶</span><span class="video-duration">${v.duration}</span></div><div class="tutor-info"><p class="video-topic">${v.title}</p><div class="video-meta">${v.views} views · ${v.age}</div><div class="video-teacher"><span>${v.teacher} · ✓ Verified</span><span>★ ${v.rating}</span></div></div></article>`;
+    return `<article class="tutor-card tutor-video-card" data-video-id="${v.id}"><div class="tutor-video-thumb ${v.theme}">${label?`<span class="tutor-rank">${label}</span>`:''}${v.thumbnail?`<img src="${esc(v.thumbnail)}" alt="" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">`:`<span>${v.emoji}</span>`}<span class="video-play">▶</span><span class="video-duration">${v.duration}</span></div><div class="tutor-info"><p class="video-topic">${v.title}</p><div class="video-meta">${v.views} views · ${v.age}</div><div class="video-teacher"><span>${v.teacher} · ✓ Verified</span><span>★ ${v.rating}</span></div></div></article>`;
   }
   function bindTutorVideoCards(){tutorHome.querySelectorAll('[data-video-id]').forEach(card=>card.addEventListener('click',()=>openTutorVideo(card.dataset.videoId)));}
   function topicVideos(){if(tutorTopic==='for-you')return tutorVideos;return tutorVideos.filter(v=>v.topic.toLowerCase()===tutorTopic);}
@@ -1160,7 +1177,7 @@
   function openTutorVideo(id){
     const v=tutorVideos.find(x=>x.id===id);if(!v)return;activeTutorVideo=v;
     const lessonScreen=document.getElementById('lessonScreen'),lessonBody=document.getElementById('lessonBody');
-    lessonBody.innerHTML=`<div class="watch-page"><div class="watch-player ${v.theme}"><span>${v.emoji}</span><span class="video-play">▶</span><span class="video-duration">${v.duration}</span></div><h2 class="watch-title">${v.title}</h2><div class="watch-stats">${v.views} views · ${v.age}</div><div class="teacher-strip"><div><strong>${v.teacher} ✓</strong><span>${v.topic} · ★ ${v.rating} (${v.reviews})</span></div></div><div class="video-actions"><button class="video-action ${trophies.has(v.id)?'active':''}" id="trophyBtn">🏆 Trophy</button><button class="video-action ${downloadedLessons.has(v.id)?'active':''}" id="downloadBtn">⬇ Download</button><button class="video-action ${savedLessons.has(v.id)?'active':''}" id="saveLessonBtn">🔖 Save</button></div><div class="lesson-notes-card"><div class="lesson-notes-head"><div class="lesson-notes-title"><h3>Lesson Notes</h3><p>${v.title}</p></div><div class="notes-quality">★ 4.9 useful</div></div><div class="lesson-keywords">${v.points.map(x=>`<span>${x.split(':')[0].split(';')[0]}</span>`).join('')}</div><div class="notes-cta-row"><button class="notes-cta-primary" id="notesOpen">Open full notes</button><button class="notes-cta-download" id="notesDownload">⬇ Download</button></div><div class="notes-full" id="notesFull"><ul>${v.points.map(x=>`<li>${x}</li>`).join('')}</ul><div class="mini-panel"><b>Worked example:</b> ${v.example}</div></div><div class="note-rating"><span>Rate notes</span><div class="note-stars" id="noteStars">${[1,2,3,4,5].map(n=>`<button class="note-star" data-note-rating="${n}" aria-label="Rate notes ${n} out of 5">★</button>`).join('')}</div></div></div><div class="tuition-box tuition-refined"><div class="tuition-kicker">Private learning</div><h3>Learn with ${v.teacher}</h3><div class="tuition-offer"><div><div class="tuition-price">₹45 <span style="font-size:10px;color:var(--ink-soft)">/ hour</span></div></div><div class="tuition-duration"><label for="studyHours">Time</label><select id="studyHours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></div></div><p id="tutorEstimate" class="tuition-total">Total ₹45</p><button class="modal-action" id="tutorBook">Book a private lesson</button><div class="session-access" id="sessionAccess"><div class="session-access-top"><span class="session-access-title">🔗 Your live session</span><span class="session-status" id="sessionStatus">Available after acceptance</span></div><div class="session-link-slot" id="sessionLinkSlot"><span>Meet link</span><b>—</b></div><p class="session-access-note" id="sessionAccessNote">Civio creates the Google Meet automatically after the teacher accepts. No link setup needed. The link is for this session only and expires after it ends.</p></div></div>${recommendationHtml(v)}<div class="review-box"><h3>Reviews & feedback</h3><div class="review-form"><input id="reviewInput" placeholder="Share your experience..."><button id="reviewSubmit">Post</button></div><div id="reviewList">${reviewHtml(v.id)}</div></div></div>`;
+    lessonBody.innerHTML=`<div class="watch-page"><div class="watch-player ${v.theme}">${v.thumbnail?`<img src="${esc(v.thumbnail)}" alt="" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">`:`<span>${v.emoji}</span>`}<span class="video-play">▶</span><span class="video-duration">${v.duration}</span></div><h2 class="watch-title">${v.title}</h2><div class="watch-stats">${v.views} views · ${v.age}</div><div class="teacher-strip"><div><strong>${v.teacher} ✓</strong><span>${v.topic} · ★ ${v.rating} (${v.reviews})</span></div></div><div class="video-actions"><button class="video-action ${trophies.has(v.id)?'active':''}" id="trophyBtn">🏆 Trophy</button><button class="video-action ${downloadedLessons.has(v.id)?'active':''}" id="downloadBtn">⬇ Download</button><button class="video-action ${savedLessons.has(v.id)?'active':''}" id="saveLessonBtn">🔖 Save</button></div><div class="lesson-notes-card"><div class="lesson-notes-head"><div class="lesson-notes-title"><h3>Lesson Notes</h3><p>${v.title}</p></div><div class="notes-quality">★ 4.9 useful</div></div><div class="lesson-keywords">${v.points.map(x=>`<span>${x.split(':')[0].split(';')[0]}</span>`).join('')}</div><div class="notes-cta-row"><button class="notes-cta-primary" id="notesOpen">Open full notes</button><button class="notes-cta-download" id="notesDownload">⬇ Download</button></div><div class="notes-full" id="notesFull"><ul>${v.points.map(x=>`<li>${x}</li>`).join('')}</ul><div class="mini-panel"><b>Worked example:</b> ${v.example}</div></div><div class="note-rating"><span>Rate notes</span><div class="note-stars" id="noteStars">${[1,2,3,4,5].map(n=>`<button class="note-star" data-note-rating="${n}" aria-label="Rate notes ${n} out of 5">★</button>`).join('')}</div></div></div><div class="tuition-box tuition-refined"><div class="tuition-kicker">Private learning</div><h3>Book with ${esc(v.teacher)}</h3><p class="tuition-sub">Select a date and starting time, then choose how many hours you need.</p><label class="auth-label" for="studyDate">Session date</label><input id="studyDate" class="auth-input" type="date" required><label class="auth-label" for="studyStart">Start time (IST)</label><select id="studyStart" class="auth-input">${Array.from({length:12},(_,i)=>{const h=i+9;return `<option value="${String(h).padStart(2,'0')}:00">${String(h).padStart(2,'0')}:00</option>`}).join('')}</select><div class="tuition-offer" style="margin-top:10px"><div><div class="tuition-price">₹45 <span style="font-size:10px;color:var(--ink-soft)">/ hour</span></div></div><div class="tuition-duration"><label for="studyHours">Hours</label><select id="studyHours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></div></div><p id="tutorEstimate" class="tuition-total">Total ₹45</p><button class="modal-action" id="tutorBook">Continue to UPI payment</button><div id="upiPaymentPanel" style="display:none;margin-top:12px"><div class="mini-panel">Pay exactly <span id="upiTotal">₹45</span> using the QR code or UPI ID below. After paying, enter your UTR / transaction reference to submit for verification.</div><img src="assets/payments/civio-upi.png" alt="Civio UPI payment QR code" style="display:block;width:100%;max-width:260px;margin:10px auto;border-radius:12px"><div class="mini-panel">UPI ID: <span id="upiIdText">amogh5022stella-1@okaxis</span> <button type="button" class="primary-inline" id="upiCopy">Copy</button></div><label class="auth-label" for="paymentUtr">UPI transaction reference (UTR)</label><input id="paymentUtr" class="auth-input" maxlength="40" placeholder="Enter reference from your UPI app"><button class="modal-action" id="paymentSubmit">I've paid - submit for verification</button></div><div class="session-access" id="sessionAccess"><div class="session-access-top"><span class="session-access-title">🔗 Your live session</span><span class="session-status" id="sessionStatus">Payment not verified</span></div><div class="session-link-slot" id="sessionLinkSlot"><span>Meet link</span><b>Available after verification</b></div></div><button type="button" class="primary-inline" id="refreshBooking" style="margin-top:8px;width:100%">Check booking status</button></div>${recommendationHtml(v)}<div class="review-box"><h3>Reviews & feedback</h3><div class="review-form"><input id="reviewInput" placeholder="Share your experience..."><button id="reviewSubmit">Post</button></div><div id="reviewList">${reviewHtml(v.id)}</div></div></div>`;
     lessonScreen.classList.add('show');
     document.getElementById('lessonBack').onclick=()=>lessonScreen.classList.remove('show');
     document.getElementById('trophyBtn').onclick=e=>{trophies.has(v.id)?trophies.delete(v.id):trophies.add(v.id);e.currentTarget.classList.toggle('active');e.currentTarget.textContent=trophies.has(v.id)?'🏆 Awarded':'🏆 Trophy';};
@@ -1170,8 +1187,49 @@
     document.getElementById('notesDownload').onclick=e=>{e.stopPropagation();downloadTextFile(v.title.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-notes.txt',notesText(v));e.currentTarget.textContent='✓ Notes downloaded';};
     document.querySelectorAll('[data-more-video]').forEach(card=>card.onclick=()=>{openTutorVideo(card.dataset.moreVideo);document.querySelector('.lesson-screen-body').scrollTo({top:0,behavior:'smooth'});});
     document.getElementById('downloadBtn').onclick=e=>{downloadedLessons.add(v.id);e.currentTarget.classList.add('active');e.currentTarget.textContent='✓ Downloaded';const text=`${v.title}\n${v.teacher}\n\n${v.lesson}\n\n${v.points.join('\n')}\n\nExample: ${v.example}`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=v.title.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);};
-    const hours=document.getElementById('studyHours'),estimate=document.getElementById('tutorEstimate');hours.addEventListener('change',()=>estimate.textContent='Total: ₹'+(Number(hours.value)*45));document.getElementById('tutorBook').onclick=()=>{const access=document.getElementById('sessionAccess'),status=document.getElementById('sessionStatus'),slot=document.getElementById('sessionLinkSlot'),note=document.getElementById('sessionAccessNote'),btn=document.getElementById('tutorBook');status.textContent='Request sent';slot.innerHTML='<span>Meet link</span><b>Waiting for teacher</b>';note.textContent='Once '+v.teacher.split(' ')[0]+' accepts, Civio will automatically place the one-time Google Meet link here for both of you.';btn.textContent='Request sent ✓';btn.disabled=true;showMessage('Private lesson requested','Your request has been sent to '+v.teacher+'. After the teacher accepts, Civio will automatically provide the one-time Google Meet link to both of you.');};
+    setupTutorBooking(v);
     document.getElementById('reviewSubmit').onclick=()=>{const input=document.getElementById('reviewInput'),text=input.value.trim();if(!text)return;(lessonReviews[v.id]||(lessonReviews[v.id]=[])).unshift({name:'You',text:text.replace(/[<>]/g,'')});input.value='';document.getElementById('reviewList').innerHTML=reviewHtml(v.id);};
+  }
+  const CIVIO_UPI_ID='amogh5022stella-1@okaxis';
+  function setupTutorBooking(v){
+    const date=document.getElementById('studyDate'),start=document.getElementById('studyStart'),hours=document.getElementById('studyHours');
+    const estimate=document.getElementById('tutorEstimate'),panel=document.getElementById('upiPaymentPanel');
+    const today=new Date();date.min=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');date.value=date.min;
+    const total=()=>Number(hours.value)*45;
+    const update=()=>{estimate.textContent='Total ₹'+total();document.getElementById('upiTotal').textContent='₹'+total();panel.style.display='none';};
+    [date,start,hours].forEach(el=>el.addEventListener('change',update));
+    document.getElementById('tutorBook').onclick=()=>{
+      if(!civioUser||!civioUser.email_confirmed_at){showMessage('Verified account required','Sign in with a confirmed email address before booking.');return;}
+      if(!date.value||date.value<date.min){showMessage('Select a valid date','Please choose today or a future date.');return;}
+      const chosen=new Date(date.value+'T'+start.value+':00+05:30');if(chosen.getTime()<=Date.now()){showMessage('Choose a future slot','Please choose a future date and time.');return;}
+      panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    };
+    document.getElementById('upiCopy').onclick=()=>navigator.clipboard?.writeText(CIVIO_UPI_ID).then(()=>showMessage('UPI ID copied','Paste the ID into your UPI app to make payment.'));
+    document.getElementById('paymentSubmit').onclick=async()=>{
+      if(!civioDb||!civioUser){showMessage('Sign in required','Sign in before submitting a payment reference.');return;}
+      const utr=document.getElementById('paymentUtr').value.trim();
+      if(!/^[A-Za-z0-9]{8,40}$/.test(utr)){showMessage('Check transaction reference','Enter the 8 to 40 character UPI transaction reference from your payment app.');return;}
+      const btn=document.getElementById('paymentSubmit');btn.disabled=true;btn.textContent='Submitting…';
+      const payload={user_id:civioUser.id,tutor_id:v.id,tutor_name:v.teacher,session_date:date.value,start_time:start.value,duration_hours:Number(hours.value),amount_inr:total(),upi_reference:utr};
+      const {error}=await civioDb.from('tutor_bookings').insert(payload);
+      btn.disabled=false;btn.textContent="I've paid - submit for verification";
+      if(error){showMessage('Could not submit',error.code==='23505'?'This UPI reference or slot was already submitted.':error.message);return;}
+      document.getElementById('sessionStatus').textContent='Awaiting payment verification';
+      document.getElementById('sessionLinkSlot').innerHTML='<span>Meet link</span><b>Awaiting verification</b>';
+      panel.style.display='none';showMessage('Payment reference received','Your payment is not yet confirmed. We will review the transaction before approving your booking. Tap Check booking status later.');
+    };
+    document.getElementById('refreshBooking').onclick=async()=>{
+      if(!civioUser){showMessage('Sign in required','Please sign in to check your booking.');return;}
+      const {data,error}=await civioDb.from('tutor_bookings').select('status,meet_link,session_date,start_time,duration_hours').eq('user_id',civioUser.id).eq('tutor_id',v.id).order('created_at',{ascending:false}).limit(1);
+      if(error){showMessage('Unable to check',error.message);return;}
+      if(!data?.length){showMessage('No booking yet','No payment reference has been submitted for this tutor.');return;}
+      const b=data[0];document.getElementById('sessionStatus').textContent=b.status==='confirmed'?'Confirmed':b.status==='rejected'?'Payment not verified':'Awaiting verification';
+      const slot=document.getElementById('sessionLinkSlot');slot.replaceChildren();
+      const label=document.createElement('span');label.textContent='Meet link';slot.append(label);
+      if(b.status==='confirmed'&&/^https:\/\/meet\.google\.com\/[a-z-]+$/.test(b.meet_link||'')){
+        const a=document.createElement('a');a.href=b.meet_link;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Join Google Meet';slot.append(a);
+      }else{const msg=document.createElement('b');msg.textContent=b.status==='rejected'?'Contact support about payment':'Available after verification';slot.append(msg);}
+    };
   }
   function renderTutorSearch(query){activeTutorVideo=null;const q=query.trim().toLowerCase();if(!q){renderTutorHome();return;}const terms=q.split(/\s+/).filter(Boolean);const matches=tutorVideos.filter(v=>{const hay=(v.title+' '+v.topic+' '+v.teacher+' '+v.keywords.join(' ')).toLowerCase();return terms.every(term=>hay.includes(term));});tutorHome.innerHTML=`<h3 class="search-result-head">Lessons for “${query.replace(/[<>]/g,'')}”</h3><div class="tutor-feed">${matches.length?matches.map(v=>videoCard(v)).join(''):'<div class="no-video-results">No matching lessons yet.</div>'}</div>`;bindTutorVideoCards();}
 

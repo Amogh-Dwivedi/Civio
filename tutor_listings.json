@@ -1,0 +1,24 @@
+[
+  {
+    "id": "civio-sample-chemistry",
+    "title": "Chemistry: Periodic Table Basics (Sample)",
+    "topic": "Physics",
+    "teacher": "Sample Civio Tutor",
+    "emoji": "🧪",
+    "theme": "science",
+    "duration": "10:00",
+    "rating": 0,
+    "reviews": 0,
+    "keywords": [
+      "chemistry",
+      "periodic table"
+    ],
+    "lesson": "Introduction to the periodic table.",
+    "points": [
+      "Elements are arranged by atomic number.",
+      "Groups are columns and periods are rows."
+    ],
+    "example": "Hydrogen has atomic number 1.",
+    "thumbnail": "assets/tutors/sample-chemistry.svg"
+  }
+]
