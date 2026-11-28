@@ -1,24 +1,24 @@
 [
   {
-    "id": "civio-sample-chemistry",
-    "title": "Chemistry: Periodic Table Basics (Sample)",
-    "topic": "Physics",
-    "teacher": "Sample Civio Tutor",
-    "emoji": "🧪",
-    "theme": "science",
+    "id": "civio-prob",
+    "title": "Basics of ML: Probability",
+    "topic": "Machine Learning",
+    "teacher": "Dubey",
+    "emoji": "🤖",
+    "theme": "ML",
     "duration": "10:00",
-    "rating": 0,
+    "rating": 4.5,
     "reviews": 0,
     "keywords": [
-      "chemistry",
-      "periodic table"
+      "probability",
+      "machine learning"
     ],
-    "lesson": "Introduction to the periodic table.",
+    "lesson": "Probability Fundamentals",
     "points": [
-      "Elements are arranged by atomic number.",
-      "Groups are columns and periods are rows."
+      "Conditionality",
+      "Bayes theorem"
     ],
-    "example": "Hydrogen has atomic number 1.",
-    "thumbnail": "assets/tutors/sample-chemistry.svg"
+    "example": "",
+    "thumbnail": "assets/tutors/prob.svg"
   }
 ]
