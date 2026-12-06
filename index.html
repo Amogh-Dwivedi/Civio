@@ -710,7 +710,7 @@
   .product-hero .product-gallery-arrow.prev{left:9px}
   .product-hero .product-gallery-arrow.next{right:9px}
 </style>
-</head>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="delivery.js"></script></head>
 <body>
  
 <div class="app-shell">
@@ -1237,8 +1237,8 @@
       const b=data[0];document.getElementById('sessionStatus').textContent=b.status==='confirmed'?'Confirmed':b.status==='rejected'?'Payment not verified':'Awaiting verification';
       const slot=document.getElementById('sessionLinkSlot');slot.replaceChildren();
       const label=document.createElement('span');label.textContent='Meet link';slot.append(label);
-      if(b.status==='confirmed'&&/^https:\/\/meet\.google\.com\/[a-z-]+$/.test(b.meet_link||'')){
-        const a=document.createElement('a');a.href=b.meet_link;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Join Google Meet';slot.append(a);
+      if(b.status==='confirmed'&&validCivioMeeting(b.meet_link)){
+        const a=document.createElement('a');a.href=b.meet_link;a.target='_blank';a.rel='noopener noreferrer';a.textContent=b.meet_link.startsWith('https://meet.google.com/')?'Join Google Meet':'Join Microsoft Teams';slot.append(a);
       }else{const msg=document.createElement('b');msg.textContent=b.status==='rejected'?'Contact support about payment':'Available after verification';slot.append(msg);}
     };
   }
@@ -1403,7 +1403,7 @@
   function shareCraftProduct(d){const url=location.href.split('#')[0]+'#craft='+encodeURIComponent(d.name),data={title:d.name,text:`${esc(d.name)} on Civio`,url};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showMessage('Product link copied','The Civio product link is ready to share. Opening it takes the recipient directly to this product in the platform.'));else showMessage('Share product',url);}
   document.getElementById('craftProductBack').onclick=()=>{craftProductScreen.classList.remove('show');history.replaceState(null,'',location.pathname);};
   document.getElementById('craftAddCart').onclick=()=>showMessage('Added to cart','This handicraft has been added to your Civio cart preview.');
-  document.getElementById('craftBuyNow').onclick=()=>showMessage('Order preview','Your selected handicraft is ready for checkout. Delivery is currently estimated at 7 days.');
+  document.getElementById('craftBuyNow').onclick=()=>openDeliveryQuote(activeCraftCard);
   function openCraftFromHash(){if(!location.hash.startsWith('#craft='))return;const name=decodeURIComponent(location.hash.slice(7));const card=cards.find(c=>c.dataset.cat==='handicraft'&&c.querySelector('.card-title')?.textContent===name);if(card){if(authGate.style.display!=='none' && !civioUser)enterCivio('Guest');setActiveCategory('handicraft');setTimeout(()=>openCraftProduct(card),20);}}
   window.addEventListener('hashchange',openCraftFromHash);
   cards.forEach(card=>{
@@ -1418,6 +1418,13 @@
   bindCategoryChips();
   searchInput.addEventListener('input',()=>{ if(activeCategory==='tutor') renderTutorSearch(searchInput.value); else filterListings(); });
 
+  async function openDeliveryQuote(card){
+    if(!civioUser||!civioDb){showMessage('Sign in required','Sign in to calculate delivery.');return;}
+    showModal('Delivery estimate','<div id="deliveryAddress"></div><button class="modal-action" id="deliveryCalculate">Calculate delivery fee</button><p id="deliveryResult" role="status"></p>');
+    const result=document.getElementById('deliveryResult');
+    try{await CivioDelivery.address(document.getElementById('deliveryAddress'),civioDb,'dropoff');}catch(e){result.textContent=e.message;return;}
+    document.getElementById('deliveryCalculate').onclick=async()=>{result.textContent='Calculating road distance...';const {data,error}=await civioDb.functions.invoke('delivery-quote',{body:{listing_id:listingId(card)}});if(error){let message=error.message;try{message=(await error.context.json()).error||message}catch{}result.textContent=message;return;}result.textContent=`Road distance: ${(data.distance_m/1000).toFixed(2)} km | Item: ₹${data.item_price} | Delivery: ₹${data.fee_inr} | Total: ₹${data.item_price+data.fee_inr}. Estimate valid for 15 minutes. No payment taken.`;};
+  }
   function showModal(title, body){
     detailTitle.textContent=title; detailBody.innerHTML=body; backdrop.classList.add('show');
     const close=()=>backdrop.classList.remove('show');
@@ -1575,7 +1582,7 @@
   function shareCraftProduct(d){const url=location.href.split('#')[0]+'#craft='+encodeURIComponent(d.name),data={title:d.name,text:`${esc(d.name)} on Civio`,url};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showMessage('Product link copied','The Civio product link is ready to share. Opening it takes the recipient directly to this product in the platform.'));else showMessage('Share product',url);}
   document.getElementById('craftProductBack').onclick=()=>{craftProductScreen.classList.remove('show');history.replaceState(null,'',location.pathname);};
   document.getElementById('craftAddCart').onclick=()=>showMessage('Added to cart','This handicraft has been added to your Civio cart preview.');
-  document.getElementById('craftBuyNow').onclick=()=>showMessage('Order preview','Your selected handicraft is ready for checkout. Delivery is currently estimated at 7 days.');
+  document.getElementById('craftBuyNow').onclick=()=>openDeliveryQuote(activeCraftCard);
   function openCraftFromHash(){if(!location.hash.startsWith('#craft='))return;const name=decodeURIComponent(location.hash.slice(7));const card=cards.find(c=>c.dataset.cat==='handicraft'&&c.querySelector('.card-title')?.textContent===name);if(card){if(authGate.style.display!=='none' && !civioUser)enterCivio('Guest');setActiveCategory('handicraft');setTimeout(()=>openCraftProduct(card),20);}}
   window.addEventListener('hashchange',openCraftFromHash);
   cards.forEach(card=>{
@@ -1606,7 +1613,7 @@
   await loadTutorListings();
   setTimeout(openCraftFromHash,0);
 </script>
-</body>
+<script>function validCivioMeeting(value){return typeof value==='string' && /^https:\/\/(meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}|teams\.microsoft\.com\/l\/meetup-join\/[^\s]+|teams\.live\.com\/meet\/[^\s]+|teams\.microsoft\.com\/meet\/[^\s]+)$/.test(value);}</script></body>
 </html>
  
 
