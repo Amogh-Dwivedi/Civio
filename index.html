@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#8A4A28">
+<meta name="theme-color" content="#5B4632">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Civio — Local help, made personal</title>
@@ -709,6 +709,23 @@
     width:36px;height:36px;color:#6B3A1F;font-size:23px;cursor:pointer}
   .product-hero .product-gallery-arrow.prev{left:9px}
   .product-hero .product-gallery-arrow.next{right:9px}
+
+/* Civio palette refresh: amber globally, midnight/red for learning only. */
+:root{--brown-900:#392A20;--brown-800:#5B4632;--brown-700:#5B4632;--brown-600:#A85E20;--brown-500:#C8792C;--brown-tint:#F3E3CB;--gold-600:#A85E20;--gold-500:#C8792C;--gold-400:#F4D9A0;--gold-tint:#F4D9A0;--cream-page:#F7EDDC;--cream-card:#FFF9EF;--ink:#392A20;--ink-soft:#705A44;--line:#E2CDB0;--scrollbar-thumb:#C8792C80}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--cream-page:#211910;--cream-card:#302318;--brown-tint:#443222;--ink:#FFF2DA;--ink-soft:#D6BFA0;--line:#59432D;--brown-700:#F4D9A0;--gold-600:#F4D9A0;--gold-tint:#513820}}
+:root[data-theme="dark"]{--cream-page:#211910;--cream-card:#302318;--brown-tint:#443222;--ink:#FFF2DA;--ink-soft:#D6BFA0;--line:#59432D;--brown-700:#F4D9A0;--gold-600:#F4D9A0;--gold-tint:#513820}
+body{background:radial-gradient(ellipse at top,#806044,#392A20 75%)}
+.app-shell,.topbar,.search-wrap,.bottom-nav,.content,.card,.detail-modal{transition:background-color .22s,color .22s,border-color .22s}
+.sidebar{background:linear-gradient(160deg,#5B4632,#392A20)}
+.auth-gate{scrollbar-width:thin;scrollbar-color:var(--scrollbar-thumb) transparent}
+:root[data-section="tutor"]{--brown-900:#080808;--brown-800:#161616;--brown-700:#FF777E;--brown-600:#C90B17;--brown-500:#F20B18;--brown-tint:#252020;--gold-600:#FF777E;--gold-500:#F20B18;--gold-400:#FF9DA3;--gold-tint:#39161A;--cream-page:#080808;--cream-card:#151515;--ink:#FAF7F7;--ink-soft:#BEB5B5;--line:#343030;--scrollbar-thumb:#F20B1870;color-scheme:dark}
+:root[data-section="tutor"] body{background:radial-gradient(ellipse at top,#380B10,#080808 70%)}
+:root[data-section="tutor"] :is(.tutor-video-thumb,.watch-player,.more-thumb,.tutor-cover){background:linear-gradient(135deg,#381015,#080808 72%);color:#fff}
+:root[data-section="tutor"] .tutor-hero{background:linear-gradient(135deg,#420B10,#080808)}
+:root[data-section="tutor"] .video-play{background:#F20B18;color:white}
+:root[data-section="tutor"] :is(.sidebar,.auth-gate){--brown-900:#392A20;--brown-700:#F4D9A0;--brown-600:#A85E20;--brown-tint:#443222;--gold-600:#F4D9A0;--gold-500:#C8792C;--gold-400:#F4D9A0;--gold-tint:#513820;--cream-page:#211910;--cream-card:#302318;--ink:#FFF2DA;--ink-soft:#D6BFA0;--line:#59432D;--scrollbar-thumb:#C8792C80}
+:root[data-section="tutor"] .auth-brand h1{color:#F4D9A0}
+@media(prefers-reduced-motion:reduce){.app-shell,.topbar,.search-wrap,.bottom-nav,.content,.card,.detail-modal{transition:none}}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="delivery.js"></script></head>
 <body>
@@ -817,11 +834,11 @@
   <div class="search-wrap">
     <div class="search-box">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
-      <input type="text" placeholder="Search for a tiffin, handicraft, tutor…">
+      <input type="text" placeholder="Search for handicrafts or tutors…">
     </div>
     <div class="chip-row" id="chipRow">
       <div class="chip active" data-cat="all">All</div>
-      <div class="chip" data-cat="food">🍛 Food</div>
+      
       <div class="chip" data-cat="handicraft">🧶 Handicraft</div>
       <div class="chip" data-cat="tutor">📚 Tutoring</div>
     </div>
@@ -839,17 +856,7 @@
 
     <div class="listings" id="listings">
  
-      <div class="card" data-cat="food">
-        <div class="thumb food"><span class="badge">Food</span><button class="fav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 8.6c0 5.1-8.8 10.4-8.8 10.4S3.2 13.7 3.2 8.6a4.8 4.8 0 018.8-2.7 4.8 4.8 0 018.8 2.7z"/></svg></button><span>🍛</span></div>
-        <div class="card-body">
-          <p class="card-title">Home-style Rajma Chawal Tiffin</p>
-          <p class="card-sub">Priya's Kitchen · 0.6 km away</p>
-          <div class="card-meta">
-            <div class="rating"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 16.7 14 18.5 21 12 17 5.5 21 7.3 14 2 9.5 9 9"/></svg>4.8 <span class="count">(120)</span></div>
-            <div class="price">₹120 <span>/ meal</span></div>
-          </div>
-        </div>
-      </div>
+      
  
  
       <div class="card" data-cat="handicraft">
@@ -865,17 +872,7 @@
       </div>
  
  
-      <div class="card" data-cat="food">
-        <div class="thumb food"><span class="badge">Food</span><button class="fav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 8.6c0 5.1-8.8 10.4-8.8 10.4S3.2 13.7 3.2 8.6a4.8 4.8 0 018.8-2.7 4.8 4.8 0 018.8 2.7z"/></svg></button><span>🍲</span></div>
-        <div class="card-body">
-          <p class="card-title">Weekly Dal-Sabzi Meal Plan</p>
-          <p class="card-sub">Anita Homefoods · 0.9 km away</p>
-          <div class="card-meta">
-            <div class="rating"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 16.7 14 18.5 21 12 17 5.5 21 7.3 14 2 9.5 9 9"/></svg>4.6 <span class="count">(74)</span></div>
-            <div class="price">₹899 <span>/ week</span></div>
-          </div>
-        </div>
-      </div>
+      
  
       <div class="card" data-cat="handicraft">
         <div class="thumb handicraft"><span class="badge">Handicraft</span><button class="fav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 8.6c0 5.1-8.8 10.4-8.8 10.4S3.2 13.7 3.2 8.6a4.8 4.8 0 018.8-2.7 4.8 4.8 0 018.8 2.7z"/></svg></button><span>🎁</span></div>
@@ -926,11 +923,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1v-9"/></svg>
       <span>Home</span>
     </button>
-    <button class="nav-item" data-cat="food">
-      <span class="pill"></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v7a3 3 0 003 3v8"/><path d="M9 3v7"/><path d="M6 3v7"/><path d="M18 3c-1.7 0-3 2-3 5s1.3 5 3 5v8"/></svg>
-      <span>Food</span>
-    </button>
+    
     <button class="nav-item" data-cat="handicraft">
       <span class="pill"></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12c-2-3-6-3.5-8-1.5-2 2-1 5 2 6.5 2.4 1.2 6-1 6-5z"/><path d="M12 12c2-3 6-3.5 8-1.5 2 2 1 5-2 6.5-2.4 1.2-6-1-6-5z"/><circle cx="12" cy="12" r="1.6"/></svg>
@@ -1053,7 +1046,7 @@
   async function loadServices(){
     try{
       const response=await fetch('services.json',{cache:'no-store'});if(!response.ok)throw Error('Could not load services.json');
-      const base=await response.json();const items=[...base.filter(x=>!providerRows.some(r=>r.id===x.id)),...providerRows.filter(x=>x.published&&x.category!=='tutor')];serviceCatalog=items;const allowed=['food','handicraft','tutor'];const ids=new Set();
+      const base=await response.json();const items=[...base.filter(x=>!providerRows.some(r=>r.id===x.id)),...providerRows.filter(x=>x.published&&x.category!=='tutor')];serviceCatalog=items.filter(x=>x.category!=='food');const allowed=['handicraft','tutor'];const ids=new Set();
       for(const item of items){
         if(!item.id||ids.has(item.id)||!allowed.includes(item.category)||!item.title||!item.seller||!Number.isFinite(Number(item.price)))continue;
         ids.add(item.id);const card=makeServiceCard(item);document.getElementById('listings').append(card);
@@ -1123,6 +1116,7 @@
       document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('current'));
       link.classList.add('current'); closeSidebar();
       if(link.textContent.toLowerCase().includes('saved')){const matches=cards.filter(c=>favouriteIds.has(listingId(c)));showMessage('Saved services',matches.length?matches.map(c=>esc(c.querySelector('.card-title')?.textContent)).join(' · '):'No saved services yet. Tap the heart on any listing.');}
+      else if(link.textContent.trim()==='Home') setActiveCategory('all');
       else if(link.textContent.toLowerCase().includes('contact us')) showContactForm();
       else if(link.textContent.toLowerCase().includes('provider studio')) location.href='provider.html';
       else if(link.textContent.toLowerCase().includes('provider')) showProviderForm();
@@ -1318,9 +1312,12 @@
   prepareHandicraftPinterest();
 
   function setActiveCategory(cat){
+    if(cat==='food')cat='all';
     activeCategory = cat;
+    document.documentElement.dataset.section=cat;
+    document.querySelector('meta[name="theme-color"]').content=cat==='tutor'?'#080808':'#5B4632';
     searchInput.value='';
-    searchInput.placeholder = cat==='tutor' ? 'Search a topic to learn…' : 'Search for a tiffin, handicraft, tutor…';
+    searchInput.placeholder = cat==='tutor' ? 'Search a topic to learn…' : 'Search for handicrafts or tutors…';
     document.getElementById('listings').classList.toggle('craft-pinterest',cat==='handicraft');
     document.querySelectorAll('.nav-item').forEach(n=> n.classList.toggle('active', n.dataset.cat===cat));
     if(cat==='handicraft') renderHandicraftSubsections();
@@ -1469,7 +1466,7 @@
   function showAboutCivio(){
     showModal('About Civio', `<p style="margin:5px 0 12px;line-height:1.7">Civio is a hyperlocal marketplace connecting people who need everyday help with skilled individuals in their own community.</p>
       <div class="mini-panel"><span style="font-size:11px;color:var(--ink-soft)">Our purpose</span><p style="margin:6px 0 0">Make local services easier to discover, compare and request, while helping talented students, homemakers and independent providers earn from their skills.</p></div>
-      <p style="margin:14px 0 8px">From handmade gifts and handicrafts to home-cooked meals and tutoring, Civio brings local needs and local skills together.</p>
+      <p style="margin:14px 0 8px">From handmade gifts and handicrafts to personalised tutoring, Civio brings local needs and local skills together.</p>
       <div class="work-tags"><span>Local talent</span><span>Personalised services</span><span>Community first</span></div>
       <p style="font-size:11px;color:var(--ink-soft);margin-top:14px">Starting with the Dehradun community. Provider checks, availability and service quality are reviewed as the platform develops.</p>
       <button class="modal-action" id="aboutDone" type="button">Close</button>`);
@@ -1519,7 +1516,7 @@
     if(!civioUser){showMessage('Sign in required','Please sign in with a verified Civio account before applying to become a provider.');return;}
     showModal('Become a provider', `<p style="color:var(--ink-soft);margin:5px 0 10px">Tell us what you can offer. The Civio team will review your application and contact you using the details below.</p>
       <form id="providerApplication">
-        <label for="providerType">I want to join as</label><select id="providerType" required><option value="handicraft">Handicraft seller</option><option value="food">Home-cooked meal provider</option><option value="tutor">Tutor</option><option value="other">Other local service</option></select>
+        <label for="providerType">I want to join as</label><select id="providerType" required><option value="handicraft">Handicraft seller</option><option value="tutor">Tutor</option><option value="other">Other local service</option></select>
         <label for="providerName">Your full name</label><input id="providerName" maxlength="100" required autocomplete="name" placeholder="Your name">
         <label for="providerPhone">Phone number</label><input id="providerPhone" type="tel" maxlength="20" required placeholder="10-digit Indian mobile number" autocomplete="tel">
         <label for="providerLocation">Area / locality</label><input id="providerLocation" maxlength="120" required placeholder="e.g. Bidholi, Dehradun">
@@ -1605,7 +1602,7 @@
         hours.addEventListener('change',refresh);
         document.getElementById('tutorBook').onclick=()=>showMessage('Session request preview','Your tutoring session request is ready for review. Secure scheduling, tutor availability, payment and cancellation rules are not connected in this demo.');
       } else {
-        showMessage(name,'This is a sample listing. Food remains as the original demo section; live bookings, payments and provider messaging are not connected.');
+        showMessage(name,'This is a sample listing. Live bookings, payments and provider messaging are not connected for this sample.');
       }
     });
   });

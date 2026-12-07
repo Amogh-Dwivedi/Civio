@@ -33,17 +33,5 @@
     ],
     "delivery_days": 5,
     "description": "Reusable fabric tote bag with playful flamingo, cat or giraffe artwork."
-  },
-  {
-    "id": "food-sample-tiffin",
-    "category": "food",
-    "title": "Homestyle Tiffin (Sample)",
-    "seller": "Civio Demo Kitchen",
-    "price": 120,
-    "distance_km": 0.8,
-    "rating": 4.7,
-    "review_count": 9,
-    "emoji": "🍱",
-    "images": []
   }
 ]
