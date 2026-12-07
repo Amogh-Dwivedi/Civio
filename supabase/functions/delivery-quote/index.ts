@@ -14,11 +14,11 @@ Deno.serve(async req=>{
  if(typeof listing_id!=='string'||listing_id.length>200)return respond({error:'Invalid listing'},400);
  const get=async(q:any)=>{const r=await q;if(r.error)throw Error('Database lookup failed');return r.data;};
  const listing=await get(db.from('provider_listings').select('id,owner_id,price,category,published').eq('id',listing_id).maybeSingle());
- if(!listing?.published||listing.category==='tutor')return respond({error:'Delivery unavailable for this listing'},400);
+ if(!listing?.published||listing.category!=='handicraft')return respond({error:'Delivery unavailable for this listing'},400);
  const provider=await get(db.from('provider_accounts').select('approved').eq('user_id',listing.owner_id).maybeSingle());
  if(!provider?.approved)return respond({error:'Provider unavailable'},400);
- const pickup=await get(db.from('delivery_addresses').select('lat,lon').eq('user_id',listing.owner_id).eq('kind','pickup').maybeSingle());
- const drop=await get(db.from('delivery_addresses').select('lat,lon').eq('user_id',user.id).eq('kind','dropoff').maybeSingle());
+ const pickup=await get(db.from('delivery_addresses').select('address,lat,lon').eq('user_id',listing.owner_id).eq('kind','pickup').maybeSingle());
+ const drop=await get(db.from('delivery_addresses').select('address,lat,lon').eq('user_id',user.id).eq('kind','dropoff').maybeSingle());
  if(!pickup||!drop)return respond({error:!pickup?'Provider has not configured pickup location':'Save your delivery address first'},400);
  const rates=await get(db.from('delivery_rates').select('*').eq('id',1).single());
  const key=Deno.env.get('ORS_API_KEY');if(!key)throw Error('Routing service not configured');
@@ -28,7 +28,7 @@ Deno.serve(async req=>{
  if(!Number.isFinite(meters)||meters<0)throw Error('No road route found');
  if(meters>Number(rates.max_km)*1000)return respond({error:'Outside delivery area',distance_m:meters},400);
  const fee=Math.ceil(rates.base_fee+Math.max(0,meters/1000-Number(rates.included_km))*rates.extra_per_km);
- const quote=await get(db.from('delivery_quotes').insert({user_id:user.id,listing_id,distance_m:meters,fee_inr:fee,item_price:listing.price}).select('id,distance_m,fee_inr,item_price,expires_at').single());
+ const quote=await get(db.from('delivery_quotes').insert({user_id:user.id,listing_id,distance_m:meters,fee_inr:fee,item_price:listing.price,pickup_snapshot:pickup,dropoff_snapshot:drop}).select('id,distance_m,fee_inr,item_price,expires_at').single());
  return respond(quote);
  }catch(e){return respond({error:e instanceof Error?e.message:'Quote failed'},500);}
 });

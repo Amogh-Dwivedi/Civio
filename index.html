@@ -726,6 +726,15 @@ body{background:radial-gradient(ellipse at top,#806044,#392A20 75%)}
 :root[data-section="tutor"] :is(.sidebar,.auth-gate){--brown-900:#392A20;--brown-700:#F4D9A0;--brown-600:#A85E20;--brown-tint:#443222;--gold-600:#F4D9A0;--gold-500:#C8792C;--gold-400:#F4D9A0;--gold-tint:#513820;--cream-page:#211910;--cream-card:#302318;--ink:#FFF2DA;--ink-soft:#D6BFA0;--line:#59432D;--scrollbar-thumb:#C8792C80}
 :root[data-section="tutor"] .auth-brand h1{color:#F4D9A0}
 @media(prefers-reduced-motion:reduce){.app-shell,.topbar,.search-wrap,.bottom-nav,.content,.card,.detail-modal{transition:none}}
+
+:root[data-section="tutor"]{--brown-700:#E7A27E;--gold-400:#F0B99B;--gold-600:#E7A27E;--gold-tint:#39231D;--line:#493029;--brown-tint:#241A18;--ink-soft:#CDBDB7}
+:root[data-section="tutor"] body{background:radial-gradient(ellipse at 20% 0%,#743B29 0%,#300D13 32%,#080808 72%)}
+:root[data-section="tutor"] :is(.tutor-video-thumb,.watch-player,.more-thumb,.tutor-cover){background:linear-gradient(145deg,#9A4D32 0%,#54271F 32%,#260B10 62%,#080808 100%)}
+:root[data-section="tutor"] :is(.tutor-card,.lesson-notes-card,.tuition-box){border-color:#54372D;box-shadow:0 8px 24px #0007}
+:root[data-section="tutor"] .video-play{background:#F20B18;border:1px solid #F0B99B;box-shadow:0 0 24px #F20B1840}
+:root[data-section="tutor"] .tuition-refined{background:linear-gradient(135deg,#2C1C17,#151515 65%)}
+:root[data-section="tutor"] .chip.active{background:#C90B17;color:white}
+[data-map]{isolation:isolate;z-index:0} [data-map] .leaflet-control{font-family:system-ui}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="delivery.js"></script></head>
 <body>
@@ -913,7 +922,7 @@ body{background:radial-gradient(ellipse at top,#806044,#392A20 75%)}
   <section class="craft-product-screen" id="craftProductScreen" aria-label="Handicraft product details">
     <header class="craft-product-head"><button class="craft-back" id="craftProductBack" aria-label="Back">←</button><strong>Product details</strong><button class="craft-head-action" id="craftProductShare" aria-label="Share">↗</button></header>
     <div class="craft-product-body" id="craftProductBody"></div>
-    <div class="craft-product-actions"><button class="craft-cart" id="craftAddCart">Add to cart</button><button class="craft-buy" id="craftBuyNow">Buy now</button></div>
+    <div class="craft-product-actions"><button class="craft-cart" id="craftAddCart">Delivery quote</button><button class="craft-buy" id="craftBuyNow">Buy now</button></div>
   </section>
 
   <!-- ============ BOTTOM NAV ============ -->
@@ -1121,7 +1130,7 @@ body{background:radial-gradient(ellipse at top,#806044,#392A20 75%)}
       else if(link.textContent.toLowerCase().includes('provider studio')) location.href='provider.html';
       else if(link.textContent.toLowerCase().includes('provider')) showProviderForm();
       else if(link.textContent.toLowerCase().includes('about civio')) showAboutCivio();
-      else if(link.textContent.toLowerCase().includes('booking')) showMessage('My Bookings','Your orders and bookings will appear here after sign-in. This prototype stores no real orders.');
+      else if(link.textContent.toLowerCase().includes('booking')) showCraftOrders();
     });
   });
 
@@ -1399,7 +1408,7 @@ body{background:radial-gradient(ellipse at top,#806044,#392A20 75%)}
   }
   function shareCraftProduct(d){const url=location.href.split('#')[0]+'#craft='+encodeURIComponent(d.name),data={title:d.name,text:`${esc(d.name)} on Civio`,url};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showMessage('Product link copied','The Civio product link is ready to share. Opening it takes the recipient directly to this product in the platform.'));else showMessage('Share product',url);}
   document.getElementById('craftProductBack').onclick=()=>{craftProductScreen.classList.remove('show');history.replaceState(null,'',location.pathname);};
-  document.getElementById('craftAddCart').onclick=()=>showMessage('Added to cart','This handicraft has been added to your Civio cart preview.');
+  document.getElementById('craftAddCart').onclick=()=>openDeliveryQuote(activeCraftCard);
   document.getElementById('craftBuyNow').onclick=()=>openDeliveryQuote(activeCraftCard);
   function openCraftFromHash(){if(!location.hash.startsWith('#craft='))return;const name=decodeURIComponent(location.hash.slice(7));const card=cards.find(c=>c.dataset.cat==='handicraft'&&c.querySelector('.card-title')?.textContent===name);if(card){if(authGate.style.display!=='none' && !civioUser)enterCivio('Guest');setActiveCategory('handicraft');setTimeout(()=>openCraftProduct(card),20);}}
   window.addEventListener('hashchange',openCraftFromHash);
@@ -1416,12 +1425,17 @@ body{background:radial-gradient(ellipse at top,#806044,#392A20 75%)}
   searchInput.addEventListener('input',()=>{ if(activeCategory==='tutor') renderTutorSearch(searchInput.value); else filterListings(); });
 
   async function openDeliveryQuote(card){
-    if(!civioUser||!civioDb){showMessage('Sign in required','Sign in to calculate delivery.');return;}
-    showModal('Delivery estimate','<div id="deliveryAddress"></div><button class="modal-action" id="deliveryCalculate">Calculate delivery fee</button><p id="deliveryResult" role="status"></p>');
-    const result=document.getElementById('deliveryResult');
-    try{await CivioDelivery.address(document.getElementById('deliveryAddress'),civioDb,'dropoff');}catch(e){result.textContent=e.message;return;}
-    document.getElementById('deliveryCalculate').onclick=async()=>{result.textContent='Calculating road distance...';const {data,error}=await civioDb.functions.invoke('delivery-quote',{body:{listing_id:listingId(card)}});if(error){let message=error.message;try{message=(await error.context.json()).error||message}catch{}result.textContent=message;return;}result.textContent=`Road distance: ${(data.distance_m/1000).toFixed(2)} km | Item: ₹${data.item_price} | Delivery: ₹${data.fee_inr} | Total: ₹${data.item_price+data.fee_inr}. Estimate valid for 15 minutes. No payment taken.`;};
+    if(!civioUser||!civioDb){showMessage('Sign in required','Sign in to order.');return;}
+    if(!card)return;
+    showModal('Handicraft checkout','<div id="deliveryAddress"></div><label>Design / customisation / delivery instructions</label><textarea id="craftInstructions" maxlength="1000"></textarea><button class="modal-action" id="deliveryCalculate">Calculate delivery fee</button><p id="deliveryResult" role="status"></p><button class="modal-action" id="placeCraft" hidden>Submit order request</button>');
+    const result=document.getElementById('deliveryResult'), calc=document.getElementById('deliveryCalculate'), place=document.getElementById('placeCraft');let editor,quote;
+    try{editor=await CivioDelivery.address(document.getElementById('deliveryAddress'),civioDb,'dropoff');}catch(e){result.textContent=e.message;return;}
+    calc.onclick=async()=>{place.hidden=true;quote=null;if(!editor.isSaved()){result.textContent='Save your address and map pin first.';return;}calc.disabled=true;result.textContent='Calculating road distance...';try{const {data,error}=await civioDb.functions.invoke('delivery-quote',{body:{listing_id:listingId(card)}});if(error){let message=error.message;try{message=(await error.context.json()).error||message}catch{}throw Error(message);}quote=data;result.textContent=`Road distance: ${(data.distance_m/1000).toFixed(2)} km | Item: ₹${data.item_price} | Delivery: ₹${data.fee_inr} | Total: ₹${data.item_price+data.fee_inr}. Valid for 15 minutes. No payment taken.`;place.hidden=false;}catch(e){result.textContent=e.message;}finally{calc.disabled=false;}};
+    document.getElementById('deliveryAddress').addEventListener('input',()=>{quote=null;place.hidden=true;});
+    document.getElementById('deliveryAddress').addEventListener('click',()=>{quote=null;place.hidden=true;});
+    place.onclick=async()=>{if(!quote||!editor.isSaved())return;place.disabled=true;try{const {data,error}=await civioDb.rpc('place_craft_order',{qid:quote.id,instructions:document.getElementById('craftInstructions').value});if(error)throw error;showMessage('Order requested','Order '+data+' saved. Await seller acceptance. No online payment has been collected.');}catch(e){result.textContent=e.message;place.disabled=false;}};
   }
+  async function showCraftOrders(){if(!civioUser||!civioDb){showMessage('Sign in required','Sign in to view orders.');return;}showModal('My handicraft orders','<div id="myCraftOrders">Loading...</div>');const root=document.getElementById('myCraftOrders');const {data,error}=await civioDb.from('craft_orders').select('title,status,item_price,fee_inr,created_at').eq('buyer_id',civioUser.id).order('created_at',{ascending:false});root.replaceChildren();if(error||!data.length){root.textContent=error?.message||'No handicraft orders yet.';return;}for(const o of data){const p=document.createElement('p');p.textContent=o.title+' · '+o.status+' · ₹'+(o.item_price+o.fee_inr);root.append(p);}}
   function showModal(title, body){
     detailTitle.textContent=title; detailBody.innerHTML=body; backdrop.classList.add('show');
     const close=()=>backdrop.classList.remove('show');
@@ -1578,7 +1592,7 @@ body{background:radial-gradient(ellipse at top,#806044,#392A20 75%)}
   }
   function shareCraftProduct(d){const url=location.href.split('#')[0]+'#craft='+encodeURIComponent(d.name),data={title:d.name,text:`${esc(d.name)} on Civio`,url};if(navigator.share)navigator.share(data).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>showMessage('Product link copied','The Civio product link is ready to share. Opening it takes the recipient directly to this product in the platform.'));else showMessage('Share product',url);}
   document.getElementById('craftProductBack').onclick=()=>{craftProductScreen.classList.remove('show');history.replaceState(null,'',location.pathname);};
-  document.getElementById('craftAddCart').onclick=()=>showMessage('Added to cart','This handicraft has been added to your Civio cart preview.');
+  document.getElementById('craftAddCart').onclick=()=>openDeliveryQuote(activeCraftCard);
   document.getElementById('craftBuyNow').onclick=()=>openDeliveryQuote(activeCraftCard);
   function openCraftFromHash(){if(!location.hash.startsWith('#craft='))return;const name=decodeURIComponent(location.hash.slice(7));const card=cards.find(c=>c.dataset.cat==='handicraft'&&c.querySelector('.card-title')?.textContent===name);if(card){if(authGate.style.display!=='none' && !civioUser)enterCivio('Guest');setActiveCategory('handicraft');setTimeout(()=>openCraftProduct(card),20);}}
   window.addEventListener('hashchange',openCraftFromHash);

@@ -5,7 +5,7 @@ revoke all on public.delivery_addresses from anon,authenticated;
 grant select,insert,update,delete on public.delivery_addresses to authenticated;
 create policy delivery_address_owner on public.delivery_addresses for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid() and (kind='dropoff' or public.is_provider()));
 create table if not exists public.delivery_rates(id integer primary key check(id=1), base_fee integer not null check(base_fee between 0 and 1000), included_km numeric not null check(included_km between 0 and 50), extra_per_km integer not null check(extra_per_km between 0 and 1000), max_km numeric not null check(max_km between 1 and 100));
-insert into public.delivery_rates values(1,15,2,5,10) on conflict do nothing;
+insert into public.delivery_rates values(1,15,2,5,20) on conflict do nothing;
 alter table public.delivery_rates enable row level security;
 revoke all on public.delivery_rates from anon,authenticated;
 grant select,update on public.delivery_rates to authenticated;
